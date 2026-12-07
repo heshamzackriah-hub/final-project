@@ -1,7 +1,7 @@
 ---
-title: "Replace with your question"
+title: "Have ground finches and cactus finches developed changes in beak size between 1975 and 2012?"
 author: "Hesham Zackriah"
-date: 12/06/2026
+date: "12/06/2026"
 format:
   html:
     embed-resources: true
@@ -10,40 +10,6 @@ format:
 bibliography: references.bib
 ---
 
-<!--
-HOW TO USE THIS TEMPLATE
-testing commit
-
-1. Fill in the box below before you analyze anything.
-2. Work through the sections in order. Each section starts with a comment
-   saying what goes there and how many points it is worth. Delete each
-   comment when you have done what it asks.
-3. Restart R and Render often.
-
-YOUR DATA ARE ALREADY IN THE data/ FOLDER. You do not need to download
-anything for a menu question.
-
-  Menu question            File(s) in data/
-  Hurricane lizards        lizards.csv
-  Darwin's finches         finch_beaks_1975.csv and finch_beaks_2012.csv
-  Birds and city lights    bird_collisions.csv and mp_light.csv
-  Fiddler crabs            pie_crab.csv
-  Sugar maples             hbr_maples.csv
-  Lake ice                 ntl_icecover.csv and ntl_airtemp.csv
-
-data/README.md explains every column and its units. references.bib already
-has the papers and datasets for all six questions; cite them with [@key].
-Bringing your own data? Put the file in data/ and describe it in
-data/README.md.
-
-Two parts are graded on the project as a whole:
-Report (4 points): renders after Restart R, refers to figures and the table
-with @fig- and @tbl-, cites at least two sources, and has renv.lock.
-GitHub (4 points): a repository with a README, a .gitignore, and at least
-one pushed commit; put the link in the box below.
-
-The template contains no analysis code: every function and figure is yours.
--->
 
 ```{r}
 #| label: setup
@@ -55,153 +21,312 @@ library(tictoc)
 ::: {.callout-note}
 ## My question
 
-Route (menu, reproduce, or my own; for the menu, which question):
+Route (menu; Darwin's finches):
 
-Question, in one sentence:
+Question, in one sentence: Have ground finches and cactus finches developed changes in beak size between 1975 and 2012
 
-Prediction, written before any analysis, with a number if you can:
+Prediction, written before any analysis, with a number if you can: I predict that from the data collected by Peter and Rosemary Grant on Daphne major, the two species of finches have had changes to their beak sizes, with one species likley increasing beak length by approximately 1 mm and decreasing depth by 1 mm, and the other speacies decreasing beak length by one 1 mm and increasing beak depth by 1 mm, as the two species develop towards separate niches, adapt to their environment, and integrate the DNA of the large ground finch into their gene pool.
 
-GitHub repository link:
+GitHub repository link:https://github.com/heshamzackriah-hub/final-project
 :::
 
 # Question
 
-<!--
-QUESTION (4 points), in one or two paragraphs:
-- Why would a biologist want to know the answer?
-- Where do the data come from? Cite the paper and the data, for example
-  [@donihue2018; @donihue2019data].
-- What is one row, and what are the units of the variables you use?
--->
+Darwin's finches are one of the key species that led to modern biological understanding of evolution. Due to their popularity in the biological community, they have been extensively studied with the couple Peter and Rosemary Grant taking measurements of the beak sizes of the different species present on the Galápagos islands over the past 40 years. 
+
+We will compare the data for two species of interest, the medium ground finch and the cactus finch, which both have had to adapt to a variety of environmental stressors, the introduction of a new genetics source into the finch population, and have had several generations allowing for specialization towards specific niches. We will compare data from @grant2006 and @grant2014, comparing both break length and depth in milimeters between the medium ground finches in 1975 and 2012, as well as cactus finches in 1975 to their 2012 counterparts.
+
+The finch beaks were measured in milimeters, and each row of the data is one entery for an individual finch that was cause and had both its beak length, beak depth, and species recorded. 
+
 
 # Data
 
-<!--
-DATA (4 points): read your file(s) from data/ with a relative path, check for
-missing values (say what you do with them and why), and build your analysis
-table with the tidyverse.
--->
+After checking the data sets, there was no columns that were left without data (ie. NA) besides one finch captured in 2012. 
+I removed this finch from my data set as I want to analyze how beak size changed for each species over the course of the study.
+Without knowing which group the unknown finch belonged to, we do not know which species to compare it to from 1975. 
+
 
 ```{r}
 #| label: data
-# Example for the hurricane lizards; use your own file name(s):
-# lizards <- read_csv("data/lizards.csv")
+
+measurements1975 <- read_csv("data/finch_beaks_1975.csv") |> 
+  rename(
+    beak_length_mm = "Beak length, mm",
+    beak_depth_mm = "Beak depth, mm"
+  )|>
+  mutate(year = 1975)
+  
+measurements2012 <- read_csv("data/finch_beaks_2012.csv") |> 
+  rename(
+    beak_length_mm = "blength",
+    beak_depth_mm = "bdepth"
+  )|>
+  mutate(year = 2012)
+
+combinedMeasurements <- bind_rows(measurements1975, measurements2012)
+
+combinedMeasurements
+colSums(is.na(combinedMeasurements))
+
+cleanedCombinedMeasurements <- combinedMeasurements |>
+  filter(species != "unknown")
+
+cleanedCombinedMeasurements
 
 ```
 
-<!--
-FIGURES (4 points, shared with Figure 2 below): Figure 1 shows the data behind
-your question. Axis labels with units, a caption, and colors that work for
-color-blind readers. Refer to it in the text as @fig-data.
--->
 
 ```{r}
+
 #| label: fig-data
-#| fig-cap: "Replace with a caption that says what the figure shows."
+#| fig-cap: "Violine plots show the spread of the distributions as well as their measurements for both beak length and depth in 1975 and 2012"
+
+
+
+library(ggforce)
+beakMeasurementsVisualized <- cleanedCombinedMeasurements |>
+  mutate(
+    speciesByYear = paste(species, year, sep = "\n")
+  ) |>
+  pivot_longer(
+    cols = c(beak_length_mm, beak_depth_mm),
+    names_to = "measurement_type",
+    values_to = "millimeters"
+  ) |>
+  
+  ggplot(aes(x = speciesByYear, y = millimeters, fill = species)) +
+  geom_violin(alpha = 0.5) +
+  ggforce::geom_sina(alpha = 0.6) +
+  facet_wrap(~measurement_type) +
+  scale_fill_viridis_d()+
+  scale_color_viridis_d() +
+  labs(
+    title = "Beak length and depth in finch populations (1975 vs 2012)",
+    x = "Species and year",
+    y = "Measurement in milimeters",
+    fill = "Species"
+  )
+
+beakMeasurementsVisualized
 
 ```
 
 # Measurement
 
-<!--
-MEASUREMENT (6 points):
-1. Choose the statistic that answers your question. For example, measure()
-   could take all the seedlings of one species and return the difference in
-   mean height between sun and shade. If you use a model, choose one named
-   coefficient to extract. Comment your function with its input and output.
-2. In the hand check below, show a few example rows and work out the expected
-   value. Run your function on those rows and show what it returned. For a
-   model, fit one small example in R, read the chosen coefficient's estimate
-   from the summary yourself, and compare it with what your function extracts
-   from that same fit. For a fixed effect in a mixed model, use the fixed-effects
-   table.
-3. Nest your real data by group (at least two groups). Use map_vec() to get
-   one observed value per group. If fitting models, you can first fit one per
-   group with map(), then use map_vec() to extract the chosen coefficient.
-4. In one or two sentences below, say why you chose this number and how it
-   answers your question.
--->
 
-Why this number:
+Why this number: I chose to use the difference in means of each species in 2012, against
+its own species in 1975. This number would be able to show if there is any measured difference 
+between the beak sizes, either length or depth, and can later be used as a part of statistical 
+analysis to determine if the differences in means is a true difference, or due to random chance. 
 
 ```{r}
 #| label: measure
 
+measure <- function(data) {
+  if ("species" %in% names(data)) {
+    data <- data |> group_by(species)
+  }
+  data |>
+    summarize(
+      differenceOfMeanLength = mean(beak_length_mm[year == 2012]) - mean(beak_length_mm[year == 1975]),
+      differenceOfMeanDepth  = mean(beak_depth_mm[year == 2012]) - mean(beak_depth_mm[year == 1975]),
+      .groups = "drop"
+    )
+}
+
+netMeanBeakDifference <- measure(cleanedCombinedMeasurements)
+netMeanBeakDifference
+  
+
 ```
 
-My hand check (how I got the expected value and how it compares with my function's output):
+I created a dataset that contains the same information that measure() uses to test its validity. I expected means of 7.5 and 8.5 and 8.5 and 9.5 for beak length and width respectively
 
 ```{r}
 #| label: measure-check
+manualCheck <- tibble(
+  beak_length_mm = c(7, 8, 9, 10),
+  beak_depth_mm  = c(8.0, 9.0, 10, 11),
+  year = c(1975, 2012, 2012, 1975),
+  species = c("fortis", "fortis", "scandens", "scandens")
+)
 
+x <- measure(manualCheck)
+x
 ```
 
 ```{r}
 #| label: observed
+nestedBeaks <- cleanedCombinedMeasurements |>
+  group_by(species) |>
+  nest() |>
+  mutate(differences = map(data, measure)) |>
+  unnest(differences)
 
+nestedBeaks
 ```
 
 # Possible worlds
 
-<!--
-POSSIBLE WORLDS (10 points):
-1. Before any code, write two or three sentences below: how you build your
-   worlds and why. Are you asking "how much could my number move?"
-   (bootstrap, which gives an interval) or "could chance alone produce it?"
-   (shuffle, which gives a p-value)? What do you resample or shuffle, and
-   within which groups, so the worlds match how the data were collected?
-2. Write make_world(), plan the runs with expand_grid() (at least 100),
-   call set.seed() once before the batch, build the worlds with map(), and
-   measure them with map_vec().
-3. Put tic() before the simulation and toc() after it, and report the total
-   time.
-4. Show one world next to the real data before you trust them all.
--->
 
-How I build my worlds, and why:
+
+My question hopes to answer if there is a difference in the 
+beak lengths or depths of the finches on the island between the two years of sampling. I will use 
+the shuffle test as this system allows me to determine the chance that my calculated difference of means for both 
+beak length and depth occurred by random chance. By assigning a species beak measurement a random year, the shuffle test
+will determine a null distribution with a mean difference between the two years being close to 0. We can then determine 
+how many of our simulations are more extreme than our calculate mean difference, and this percentage would provide the 
+p-value. 
 
 ```{r}
 #| label: worlds
+
+make_world <- function(data) {
+  data |> mutate(year = sample(year))
+}
+
+measure_length <- function(data) {
+  mean(data$beak_length_mm[data$year == 2012]) - mean(data$beak_length_mm[data$year == 1975])
+}
+measure_depth <- function(data) {
+  mean(data$beak_depth_mm[data$year == 2012]) - mean(data$beak_depth_mm[data$year == 1975])
+}
+
+species_data <- cleanedCombinedMeasurements |>
+  group_by(species) |>
+  nest() |>
+  ungroup()
+
+observed <- species_data |>
+  mutate(
+    observed_length = map_vec(data, measure_length),
+    observed_depth  = map_vec(data, measure_depth)
+  ) |>
+  select(-data)
+
+number_of_runs <- 1000
+
+set.seed(30)
+tic()
+worlds <- species_data |>
+  expand_grid(randomization = 1:number_of_runs) |>
+  mutate(world = map(data, make_world)) |>
+  mutate(
+    length_diff = map_vec(world, measure_length),
+    depth_diff  = map_vec(world, measure_depth)
+  )
+toc()
+
+
+
+
 
 ```
 
 ```{r}
 #| label: one-world
 
+real_data <- cleanedCombinedMeasurements |>
+  mutate(dataset = "Observed data")
+
+one_world <- worlds |>
+  filter(randomization == 1) |>
+  select(species, world) |>
+  unnest(world) |>
+  mutate(dataset = "Simulated data")
+
+bind_rows(real_data, one_world) |>
+  group_by(dataset, species, year) |>
+  summarise(
+    sample_size      = n(),
+    mean_beak_length = mean(beak_length_mm),
+    mean_beak_depth  = mean(beak_depth_mm),
+    .groups = "drop"
+  ) |> 
+  knitr::kable()
+
+
+p_values <- worlds |>
+  left_join(observed, by = "species") |>
+  group_by(species) |>
+  summarise(
+    p_length = (1 + sum(abs(length_diff) >= abs(observed_length))) / (n() + 1),
+    p_depth  = (1 + sum(abs(depth_diff)  >= abs(observed_depth)))  / (n() + 1)
+  )
+p_values
+
 ```
 
-<!--
-Figure 2: the simulated numbers with your observed number marked. Refer to it
-as @fig-worlds.
--->
+
 
 ```{r}
 #| label: fig-worlds
-#| fig-cap: "Replace with a caption that says what the figure shows."
+#| fig-cap: "The graphs above show the distributions of the simulations that were run in the shuffle, as well as the observed mean difference."
+  simulated_long <- worlds |>
+  select(species, length_diff, depth_diff) |>
+  pivot_longer(c(length_diff, depth_diff),
+               names_to = "measure", values_to = "difference")
+
+observed_long <- observed |>
+  rename(length_diff = observed_length, depth_diff = observed_depth) |>
+  pivot_longer(c(length_diff, depth_diff),
+               names_to = "measure", values_to = "difference")
+
+ggplot(simulated_long, aes(difference)) +
+  geom_histogram(bins = 30, fill = "#426d9c") +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_vline(data = observed_long, aes(xintercept = difference),
+             color = "#c0392b", linewidth = 1) +
+  facet_grid(species ~ measure) +
+  labs(
+    title = "Mean Difference of Beak Dimensions Between Medium Ground Ginch and the Cactus Finch in 1975 and 2012",
+    x = "Mean difference, 2012 minus 1975 (mm)",
+    y = "Shuffled worlds"
+  )+
+  theme(
+    plot.title = element_text(size = 9)
+  )
 
 ```
 
-# Answer
+# Answer: 
+As seen in @tbl-worlds below, there was a statistically significant different in some of the finch beak measurements between
+the years of 1975 and 2012. In fact, all but the G.fortis length measurements have changed over the course of Peter and Rosemary Grant's data collection. For example, the  difference in means of G. fortis beak depth was -0.5662737	which resulted in a p value of 0.000999001. G. scandens mean difference in beak length resulted in a p value of 0.000999001, and its mean difference in beak depth resulted in a p value of 0.003996004. All three are statistically significant if compared to an alpha of 0.01. We can come to conclusions on the direction of size change as both positive and negative mean differences, as viewed in @fig-worlds, if these trends are accompanied by an appropriate p value, can be used to discuss the direction of change. For example, G. scandens beaks have increased in depth and decreased in length between 1975 and 2012. On the other hand we can only come to a conclusion that G. fortis has decreased in beak depth over the same time period. This is consistant with my hypothesis that the bird beaks would have changed and diverged as they specialized towards their environmental niches. 
 
-<!--
-ANSWER (4 points):
-- The answer to your question, with numbers from your possible worlds
-  (summarize them in a table, @tbl-worlds).
-- Your interpretation: what does it mean, and how does it compare with your
-  prediction?
-- One limitation and one next step.
-At least 500 words for the whole report, and at least two figures.
--->
+
 
 ```{r}
 #| label: tbl-worlds
 #| tbl-cap: "Replace with a caption for your results table."
 
+p_long <- p_values |>
+  rename(length_diff = p_length, depth_diff = p_depth) |>
+  pivot_longer(c(length_diff, depth_diff),
+               names_to = "measure", values_to = "p_value")
+
+worlds |>
+  select(species, length_diff, depth_diff) |>
+  pivot_longer(
+    c(length_diff, depth_diff),
+    names_to = "measure", 
+    values_to = "difference") |>
+  group_by(species, measure) |>
+  summarise(
+    shuffled_mean  = mean(difference),
+    .groups = "drop"
+  ) |>
+  left_join(observed_long, by = c("species", "measure")) |>
+  rename(observed_difference = difference) |>
+  left_join(p_long, by = c("species", "measure")) |>
+  mutate(
+    measure = if_else(measure == "length_diff", "Beak length", "Beak depth"),
+  ) |>
+  select(species, measure, observed_difference, shuffled_mean, p_value)
 ```
 
 # Code authorship
 
-All code in this report is my own. I did not use AI for any part of this project. <!-- Name anyone who helped. -->
+All code in this report is my own. I did not use AI for any part of this project. <!-- Austin Fowlkes. -->
 
 # References
 
