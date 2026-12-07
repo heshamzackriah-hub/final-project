@@ -9,3 +9,13 @@ renv/staging/
 .Rproj.user
 .httr-oauth
 .quarto
+.Rproj.user
+.Rhistory
+.RData
+.DS_Store
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/staging/

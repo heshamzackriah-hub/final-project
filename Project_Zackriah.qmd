@@ -289,14 +289,13 @@ ggplot(simulated_long, aes(difference)) +
 ```
 
 # Answer: 
-As seen in @tbl-worlds below, there was a statistically significant different in some of the finch beak measurements between
-the years of 1975 and 2012. In fact, all but the G.fortis length measurements have changed over the course of Peter and Rosemary Grant's data collection. For example, the  difference in means of G. fortis beak depth was -0.5662737	which resulted in a p value of 0.000999001. G. scandens mean difference in beak length resulted in a p value of 0.000999001, and its mean difference in beak depth resulted in a p value of 0.003996004. All three are statistically significant if compared to an alpha of 0.01. We can come to conclusions on the direction of size change as both positive and negative mean differences, as viewed in @fig-worlds, if these trends are accompanied by an appropriate p value, can be used to discuss the direction of change. For example, G. scandens beaks have increased in depth and decreased in length between 1975 and 2012. On the other hand we can only come to a conclusion that G. fortis has decreased in beak depth over the same time period. This is consistant with my hypothesis that the bird beaks would have changed and diverged as they specialized towards their environmental niches. 
+As seen in @tbl-worlds below, there was a statistically significant difference in three out of the four finch beak measurements categories between the years of 1975 and 2012. All but the G.fortis length measurements have changed over the course of Peter and Rosemary Grant's data collection. For example, the  difference in means of G. fortis beak depth was -0.5662737	which resulted in a p value of 0.000999001. G. scandens mean difference in beak length resulted in a p value of 0.000999001, and its mean difference in beak depth resulted in a p value of 0.003996004. All three are statistically significant if compared to an alpha of 0.01. We can come to conclusions on the direction of size change as both positive and negative mean differences, as viewed in @fig-worlds, if these trends are accompanied by an appropriate p value, can be used to discuss the direction of change. For example, G. scandens beaks have increased in depth and decreased in length between 1975 and 2012. On the other hand we can only come to a conclusion that G. fortis has decreased in beak depth over the same time period. This is consistant with my hypothesis that the bird beaks would have changed and diverged as they specialized towards their environmental niches. 
 
 
 
 ```{r}
 #| label: tbl-worlds
-#| tbl-cap: "Replace with a caption for your results table."
+#| tbl-cap: "Summary table of statistical analysis completed."
 
 p_long <- p_values |>
   rename(length_diff = p_length, depth_diff = p_depth) |>
