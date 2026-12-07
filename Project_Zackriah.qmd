@@ -77,7 +77,6 @@ cleanedCombinedMeasurements
 
 
 ```{r}
-
 #| label: fig-data
 #| fig-cap: "Violine plots show the spread of the distributions as well as their measurements for both beak length and depth in 1975 and 2012"
 
@@ -330,5 +329,7 @@ All code in this report is my own. I did not use AI for any part of this project
 
 # References
 
-::: {#refs}
+::: {#ref}
+  
+  
 :::
